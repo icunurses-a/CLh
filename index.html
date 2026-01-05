@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crucial Exam | Immunology & Hematology</title>
+    <style>
+        :root {
+            --primary: #00f2ff;
+            --secondary: #ff0055;
+            --success: #00ff6a;
+            --bg: #0a0a0a;
+            --card-bg: #141414;
+            --text: #ffffff;
+            --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: var(--font-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* --- Animations & Effects --- */
+        @keyframes rgbPump {
+            0% { text-shadow: 0 0 10px #ff0000, 0 0 20px #ff0000; color: #ffcccc; }
+            33% { text-shadow: 0 0 10px #00ff00, 0 0 20px #00ff00; color: #ccffcc; }
+            66% { text-shadow: 0 0 10px #0000ff, 0 0 20px #0000ff; color: #ccccff; }
+            100% { text-shadow: 0 0 10px #ff0000, 0 0 20px #ff0000; color: #ffcccc; }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        /* --- Header Section --- */
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 20px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 5px;
+        }
+
+        .rgb-text {
+            animation: rgbPump 2s infinite linear;
+            font-weight: 800;
+        }
+
+        .sub-title {
+            color: #888;
+            font-size: 1rem;
+            letter-spacing: 1px;
+        }
+
+        /* --- Quiz Container --- */
+        .quiz-container {
+            background: var(--card-bg);
+            width: 90%;
+            max-width: 800px;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid #333;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* --- Progress Bar --- */
+        .progress-container {
+            width: 100%;
+            height: 6px;
+            background: #333;
+            margin-bottom: 20px;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px var(--primary);
+        }
+
+        /* --- Question Area --- */
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            color: #aaa;
+            font-weight: bold;
+        }
+
+        .timer-badge {
+            color: var(--secondary);
+            animation: pulse 1s infinite;
+        }
+
+        .question-text {
+            font-size: 1.4rem;
+            margin-bottom: 25px;
+            line-height: 1.5;
+            font-weight: 600;
+        }
+
+        /* --- Options Grid --- */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .option-btn {
+            background: #1e1e1e;
+            border: 1px solid #333;
+            padding: 15px 20px;
+            border-radius: 8px;
+            color: #ddd;
+            font-size: 1rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .option-btn:hover:not([disabled]) {
+            background: #2a2a2a;
+            border-color: var(--primary);
+            transform: translateX(5px);
+        }
+
+        .option-btn.correct {
+            background: rgba(0, 255, 106, 0.15);
+            border-color: var(--success);
+            color: var(--success);
+            box-shadow: 0 0 15px rgba(0, 255, 106, 0.2);
+        }
+
+        .option-btn.wrong {
+            background: rgba(255, 0, 85, 0.15);
+            border-color: var(--secondary);
+            color: var(--secondary);
+            opacity: 0.7;
+        }
+
+        .option-marker {
+            font-weight: bold;
+            margin-right: 15px;
+            width: 25px;
+        }
+
+        /* --- Screens --- */
+        .screen { display: none; }
+        .screen.active { display: block; animation: fadeIn 0.5s; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Start Screen */
+        .start-btn, .restart-btn {
+            background: linear-gradient(45deg, var(--primary), #0088ff);
+            color: #000;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: 0 0 20px rgba(0, 242, 255, 0.4);
+            transition: transform 0.2s;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .start-btn:hover, .restart-btn:hover { transform: scale(1.1); }
+
+        /* Score Screen */
+        .score-display {
+            text-align: center;
+            padding: 40px 0;
+        }
+        .final-score {
+            font-size: 4rem;
+            font-weight: 800;
+            color: var(--primary);
+            text-shadow: 0 0 20px var(--primary);
+            margin-bottom: 10px;
+        }
+        .score-msg {
+            font-size: 1.2rem;
+            color: #aaa;
+        }
+
+        /* Footer Info */
+        footer {
+            margin-top: 30px;
+            color: #444;
+            font-size: 0.8rem;
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1 class="rgb-text">CRUCIAL EXAM</h1>
+        <div class="rgb-text" style="font-size: 1.2rem; margin-top: 5px;">AMER ALSHARIF</div>
+        <div class="sub-title">Immunology & Hematology • Comprehensive Review</div>
+    </header>
+
+    <div class="quiz-container">
+        
+        <div id="start-screen" class="screen active" style="text-align: center;">
+            <h2 style="margin-bottom: 15px; color: var(--primary);">System Ready</h2>
+            <p style="margin-bottom: 30px; line-height: 1.6;">
+                You are about to begin a high-yield assessment.<br>
+                <strong>43 Questions</strong> covering Immunity, Blood, and Biosafety.<br>
+                Timer: <strong>20 Seconds</strong> per question.
+            </p>
+            <button class="start-btn" onclick="startQuiz()">INITIALIZE TEST</button>
+        </div>
+
+        <div id="quiz-screen" class="screen">
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+            
+            <div class="stats-bar">
+                <span id="question-count">Question 1 / 43</span>
+                <span id="timer" class="timer-badge">20s</span>
+            </div>
+
+            <div class="question-text" id="question-text">
+                Loading Question...
+            </div>
+
+            <div class="options-grid" id="options-grid">
+                </div>
+        </div>
+
+        <div id="result-screen" class="screen">
+            <div class="score-display">
+                <div class="score-msg">PERFORMANCE RESULT</div>
+                <div class="final-score" id="final-score">0%</div>
+                <p id="score-details" style="color: #fff; margin-bottom: 20px;"></p>
+                <div id="feedback-msg" style="color: var(--secondary); font-weight: bold;"></div>
+            </div>
+            <button class="restart-btn" onclick="restartQuiz()">RETAKE EXAM</button>
+        </div>
+
+    </div>
+
+    <footer>
+        Authorized Access Only • System v2.4
+    </footer>
+
+    <script>
+        // --- DATA OBJECT ---
+        const quizData = [
+            {
+                q: "1. The immune system is best described as:",
+                options: ["A. A system that only produces antibodies", "B. A complex system responsible for protecting the body against infections and foreign substances", "C. A system limited to white blood cells only", "D. A system that functions only during illness"],
+                correct: 1 // B (0-indexed: A=0, B=1, C=2, D=3)
+            },
+            {
+                q: "2. When harmful microbes enter the body, the immune system:",
+                options: ["A. Remains inactive until symptoms appear", "B. Responds slowly to avoid inflammation", "C. Quickly responds to protect the body from infection", "D. Only activates adaptive immunity"],
+                correct: 2 // C
+            },
+            {
+                q: "3. White blood cells (WBCs) primarily:",
+                options: ["A. Transport oxygen", "B. Produce hormones", "C. Defend the body against infection and injury", "D. Regulate blood pressure"],
+                correct: 2 // C
+            },
+            {
+                q: "4. Which white blood cells release histamine to attract other immune cells?",
+                options: ["A. Neutrophils and macrophages", "B. Basophils and eosinophils", "C. Lymphocytes and monocytes", "D. Platelets and erythrocytes"],
+                correct: 1 // B
+            },
+            {
+                q: "5. Neutrophils and macrophages are collectively known as:",
+                options: ["A. Lymphocytes", "B. Antibodies", "C. Phagocytes", "D. Cytokines"],
+                correct: 2 // C
+            },
+            {
+                q: "6. T lymphocytes are part of which immune system?",
+                options: ["A. Innate immune system", "B. Humoral immune system only", "C. Adaptive immune system", "D. Complement system"],
+                correct: 2 // C
+            },
+            {
+                q: "7. Helper T cells (CD4⁺) mainly function to:",
+                options: ["A. Kill virus-infected cells directly", "B. Produce antibodies", "C. Coordinate immune responses by releasing cytokines", "D. Destroy parasites"],
+                correct: 2 // C
+            },
+            {
+                q: "8. Cytotoxic T cells (CD8⁺) are responsible for:",
+                options: ["A. Activating B cells", "B. Producing histamine", "C. Destroying virus-infected and cancer cells", "D. Producing IgG antibodies"],
+                correct: 2 // C
+            },
+            {
+                q: "9. The most abundant antibody in blood and tissues is:",
+                options: ["A. IgA", "B. IgM", "C. IgE", "D. IgG"],
+                correct: 3 // D
+            },
+            {
+                q: "10. Which immunoglobulin can cross the placenta to protect the fetus?",
+                options: ["A. IgA", "B. IgM", "C. IgG", "D. IgE"],
+                correct: 2 // C
+            },
+            {
+                q: "11. Which antibody provides mucosal protection?",
+                options: ["A. IgG", "B. IgA", "C. IgM", "D. IgE"],
+                correct: 1 // B
+            },
+            {
+                q: "12. The first antibody produced during an initial immune response is:",
+                options: ["A. IgG", "B. IgA", "C. IgM", "D. IgE"],
+                correct: 2 // C
+            },
+            {
+                q: "13. IgE is mainly involved in:",
+                options: ["A. Viral defense", "B. Placental immunity", "C. Allergy and parasite defense", "D. Bacterial opsonization"],
+                correct: 2 // C
+            },
+            {
+                q: "14. Naturally acquired active immunity occurs when:",
+                options: ["A. Antibodies are injected", "B. Antibodies pass from mother to fetus", "C. Antigens enter the body naturally and induce antibody production", "D. Immune serum is administered"],
+                correct: 2 // C
+            },
+            {
+                q: "15. Passive immunity is characterized by:",
+                options: ["A. Long-lasting immune memory", "B. Antibody production by the individual", "C. Transfer of preformed antibodies", "D. Vaccination"],
+                correct: 2 // C
+            },
+            {
+                q: "16. Artificially acquired active immunity results from:",
+                options: ["A. Infection", "B. Vaccination", "C. Breastfeeding", "D. Placental transfer"],
+                correct: 1 // B
+            },
+            {
+                q: "17. Acquired Immune Deficiency Syndrome (AIDS) is characterized by:",
+                options: ["A. Excess antibody production", "B. Severe immune system impairment", "C. Increased red blood cell production", "D. Hyperactive immune response"],
+                correct: 1 // B
+            },
+            {
+                q: "18. Blood is classified as:",
+                options: ["A. A solid connective tissue", "B. A liquid connective tissue", "C. An epithelial tissue", "D. A muscular tissue"],
+                correct: 1 // B
+            },
+            {
+                q: "19. Which of the following is NOT a function of blood?",
+                options: ["A. Transport of gases", "B. Waste removal", "C. Regulation of pH", "D. Hormone synthesis"],
+                correct: 3 // D
+            },
+            {
+                q: "20. Blood consists of:",
+                options: ["A. 70% plasma and 30% cells", "B. 55% plasma and 45% formed elements", "C. 45% plasma and 55% formed elements", "D. Equal plasma and cells"],
+                correct: 1 // B
+            },
+            {
+                q: "21. The shape of red blood cells is:",
+                options: ["A. Spherical", "B. Cuboidal", "C. Biconcave", "D. Irregular"],
+                correct: 2 // C
+            },
+            {
+                q: "22. Normal red blood cell count in males is approximately:",
+                options: ["A. 4 million/mm³", "B. 4.5 million/mm³", "C. 5 million/mm³", "D. 6 million/mm³"],
+                correct: 2 // C
+            },
+            {
+                q: "23. The average lifespan of red blood cells is:",
+                options: ["A. 60 days", "B. 90 days", "C. 120 days", "D. 180 days"],
+                correct: 2 // C
+            },
+            {
+                q: "24. Hemoglobin:",
+                options: ["A. Is a calcium-containing protein", "B. Binds oxygen and gives red color to RBCs", "C. Is found only in plasma", "D. Carries carbon dioxide only"],
+                correct: 1 // B
+            },
+            {
+                q: "25. Neutrophils increase mainly in:",
+                options: ["A. Viral infections", "B. Allergic reactions", "C. Bacterial infections", "D. Parasitic diseases"],
+                correct: 2 // C
+            },
+            {
+                q: "26. Eosinophils are increased in:",
+                options: ["A. Bacterial infections", "B. Asthma and parasitic infections", "C. Viral infections", "D. Leukemia only"],
+                correct: 1 // B
+            },
+            {
+                q: "27. Which WBC releases histamine and heparin?",
+                options: ["A. Monocytes", "B. Neutrophils", "C. Basophils", "D. Lymphocytes"],
+                correct: 2 // C
+            },
+            {
+                q: "28. Lymphocytes are increased in:",
+                options: ["A. Bacterial infections", "B. Viral infections", "C. Malaria", "D. Typhoid"],
+                correct: 1 // B
+            },
+            {
+                q: "29. Normal platelet count ranges between:",
+                options: ["A. 50,000–100,000/mm³", "B. 100,000–150,000/mm³", "C. 150,000–400,000/mm³", "D. 400,000–600,000/mm³"],
+                correct: 2 // C
+            },
+            {
+                q: "30. The lifespan of platelets is approximately:",
+                options: ["A. 2–4 days", "B. 5–7 days", "C. 8–12 days", "D. 20–30 days"],
+                correct: 2 // C
+            },
+            {
+                q: "31. The most important blood group system in transfusion medicine is:",
+                options: ["A. Rh system", "B. Kell system", "C. ABO system", "D. Duffy system"],
+                correct: 2 // C
+            },
+            {
+                q: "32. Group O blood contains:",
+                options: ["A. A antigen only", "B. B antigen only", "C. Both A and B antigens", "D. No antigens and anti-A and anti-B antibodies"],
+                correct: 3 // D
+            },
+            {
+                q: "33. The most important antigen in the Rh system is:",
+                options: ["A. C antigen", "B. E antigen", "C. D antigen", "D. e antigen"],
+                correct: 2 // C
+            },
+            {
+                q: "34. Rh antibodies are usually:",
+                options: ["A. IgM and cold reacting", "B. IgE type", "C. IgG and warm reacting", "D. IgA type"],
+                correct: 2 // C
+            },
+            {
+                q: "35. Hemolytic disease of the newborn usually occurs when:",
+                options: ["A. Mother is Rh positive and baby is Rh negative", "B. Mother is Rh negative and baby is Rh positive", "C. Both mother and baby are Rh negative", "D. ABO incompatibility only"],
+                correct: 1 // B
+            },
+            {
+                q: "36. The Bombay phenotype is characterized by:",
+                options: ["A. Absence of Rh antigen", "B. Absence of H antigen", "C. Excess A antigen", "D. Presence of all antigens"],
+                correct: 1 // B
+            },
+            {
+                q: "37. The main purpose of anticoagulants is to:",
+                options: ["A. Destroy white blood cells", "B. Prevent blood clotting", "C. Increase platelet count", "D. Enhance immunity"],
+                correct: 1 // B
+            },
+            {
+                q: "38. Which anticoagulant volume preserves 100 mL of blood?",
+                options: ["A. 5 mL EDTA", "B. 10 mL heparin", "C. 15 mL ACD", "D. 20 mL citrate"],
+                correct: 2 // C
+            },
+            {
+                q: "39. Whole blood for routine hematology tests is collected in:",
+                options: ["A. Red top tube", "B. Blue top tube", "C. Lavender top (EDTA) tube", "D. Green top tube"],
+                correct: 2 // C
+            },
+            {
+                q: "40. Arterial blood is mainly used for:",
+                options: ["A. Glucose testing", "B. Blood grouping", "C. Arterial blood gas analysis", "D. CBC"],
+                correct: 2 // C
+            },
+            {
+                q: "41. Capillary blood is commonly used for:",
+                options: ["A. Cross-matching", "B. ABG analysis", "C. Glucose monitoring", "D. Blood transfusion"],
+                correct: 2 // C
+            },
+            {
+                q: "42. A midstream urine specimen is collected by:",
+                options: ["A. Collecting the first urine only", "B. Collecting all urine", "C. Discarding first and last portions", "D. Collecting urine for 24 hours"],
+                correct: 2 // C
+            },
+            {
+                q: "43. A 24-hour urine specimen is mainly used to measure:",
+                options: ["A. Blood cells", "B. Electrolytes only", "C. Protein, creatinine, and hormones", "D. Glucose only"],
+                correct: 2 // C
+            }
+        ];
+
+        // --- STATE VARIABLES ---
+        let currentQIndex = 0;
+        let score = 0;
+        let timer;
+        let timeLeft = 20;
+        let audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        // --- SOUND ENGINE (Synthesizer) ---
+        function playSound(type) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            if (type === 'correct') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.1);
+                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.3);
+            } else if (type === 'wrong') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+                osc.frequency.linearRampToValueAtTime(100, audioCtx.currentTime + 0.3);
+                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.3);
+            } else if (type === 'tick') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+                gainNode.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.05);
+            }
+        }
+
+        // --- CONTROLLER FUNCTIONS ---
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function startQuiz() {
+            currentQIndex = 0;
+            score = 0;
+            showScreen('quiz-screen');
+            loadQuestion();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function loadQuestion() {
+            clearInterval(timer);
+            const qData = quizData[currentQIndex];
+            
+            // UI Update
+            document.getElementById('question-count').textContent = `Question ${currentQIndex + 1} / ${quizData.length}`;
+            document.getElementById('question-text').textContent = qData.q;
+            document.getElementById('progress-bar').style.width = `${((currentQIndex) / quizData.length) * 100}%`;
+            
+            // Render Options
+            const grid = document.getElementById('options-grid');
+            grid.innerHTML = '';
+            qData.options.forEach((opt, index) => {
+                const btn = document.createElement('div');
+                btn.className = 'option-btn';
+                btn.innerHTML = `<span class="option-marker">${String.fromCharCode(65+index)}</span> ${opt.substring(3)}`; // Remove "A. " from text for clean look
+                btn.onclick = () => checkAnswer(index, btn);
+                grid.appendChild(btn);
+            });
+
+            // Timer Reset
+            timeLeft = 20;
+            document.getElementById('timer').textContent = timeLeft + 's';
+            document.getElementById('timer').style.color = '#fff';
+            timer = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer').textContent = timeLeft + 's';
+                if(timeLeft <= 5) {
+                    document.getElementById('timer').style.color = 'var(--secondary)';
+                    playSound('tick');
+                }
+                if(timeLeft <= 0) {
+                    clearInterval(timer);
+                    autoFail();
+                }
+            }, 1000);
+        }
+
+        function checkAnswer(selectedIndex, btnElement) {
+            clearInterval(timer);
+            const correctIndex = quizData[currentQIndex].correct;
+            const allBtns = document.querySelectorAll('.option-btn');
+            
+            // Disable all clicks
+            allBtns.forEach(b => b.style.pointerEvents = 'none');
+
+            if (selectedIndex === correctIndex) {
+                btnElement.classList.add('correct');
+                score++;
+                playSound('correct');
+            } else {
+                btnElement.classList.add('wrong');
+                allBtns[correctIndex].classList.add('correct'); // Show correct one
+                playSound('wrong');
+            }
+
+            setTimeout(nextQuestion, 1500);
+        }
+
+        function autoFail() {
+            const correctIndex = quizData[currentQIndex].correct;
+            const allBtns = document.querySelectorAll('.option-btn');
+            allBtns.forEach(b => b.style.pointerEvents = 'none');
+            allBtns[correctIndex].classList.add('correct');
+            playSound('wrong');
+            setTimeout(nextQuestion, 2000);
+        }
+
+        function nextQuestion() {
+            currentQIndex++;
+            if (currentQIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            showScreen('result-screen');
+            const percentage = Math.round((score / quizData.length) * 100);
+            document.getElementById('final-score').textContent = percentage + '%';
+            document.getElementById('score-details').textContent = `You scored ${score} out of ${quizData.length}`;
+            
+            const feedback = document.getElementById('feedback-msg');
+            if(percentage >= 90) {
+                feedback.textContent = "OUTSTANDING PERFORMANCE";
+                feedback.style.color = "var(--success)";
+            } else if (percentage >= 70) {
+                feedback.textContent = "GOOD WORK - KEEP STUDYING";
+                feedback.style.color = "var(--primary)";
+            } else {
+                feedback.textContent = "REVIEW REQUIRED";
+                feedback.style.color = "var(--secondary)";
+            }
+        }
+
+        function restartQuiz() {
+            startQuiz();
+        }
+    </script>
+</body>
+</html>
